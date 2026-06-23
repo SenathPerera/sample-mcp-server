@@ -1,12 +1,6 @@
 ﻿# Inventory MCP Server
 
-A simple MCP server that exposes tools for reading and editing a homeware shop inventory CSV file.
-
-## Files
-
-- `mcp-inventory-service.py` - MCP server and inventory tools.
-- `homeware_shop_inventory_dataset.csv` - Inventory data store.
-- `requirements.txt` - Python dependency list.
+A simple test MCP server that exposes tools for reading and editing a homeware shop inventory CSV file.
 
 ## Setup
 
@@ -70,4 +64,3 @@ ipconfig
 
 - Make sure both machines are on the same network.
 - Allow inbound traffic to port `8000` in Windows Firewall.
-- Do not expose this server directly to the public internet without authentication or a secure tunnel, because the tools can modify inventory data.
