@@ -1,4 +1,4 @@
-﻿# Inventory MCP Server
+# Inventory MCP Server
 
 A simple test MCP server that exposes tools for reading and editing a homeware shop inventory CSV file.
 
@@ -55,10 +55,14 @@ ipconfig
 
 ## Available Tools
 
-- `read_row` - Read one inventory item by ID.
-- `add_row` - Add a new inventory item.
-- `update_row` - Update an existing item. Omitted fields are left unchanged.
-- `delete_row` - Delete an inventory item by ID.
+- `read_row` - Search products by name/ID, category, and stock status.
+- `add_row` - Register a validated product and prevent duplicate names.
+- `update_row` - Edit product details or stock using `set`, `increase`, or `decrease` with a non-negative quantity.
+- `delete_row` - Discontinue a product by name/ID. In-stock products require `force=True`.
+
+Tool results include stock status and total inventory value. The default low stock threshold is 10 units and can be changed per `read_row` request.
+
+Product lookup tolerates shortened names, simple plurals, and omitted parenthetical details. For example, `Ceramic Dinner Sets` matches `Ceramic Dinner Set (24 Pieces)`.
 
 ## Remote Access Notes
 
