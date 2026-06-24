@@ -1,13 +1,52 @@
 import csv
+import os
 import re
+import secrets
 import uuid
 from difflib import SequenceMatcher
 from pathlib import Path
 from typing import Literal, Optional
 
+from mcp.server.auth.provider import AccessToken
+from mcp.server.auth.settings import AuthSettings
 from mcp.server.fastmcp import FastMCP
+from pydantic import AnyHttpUrl
 
-mcp = FastMCP('Inventory Service', host='0.0.0.0', port=8000)
+BEARER_TOKEN = os.getenv('MCP_BEARER_TOKEN')
+SERVER_URL = os.getenv('MCP_SERVER_URL', 'http://localhost:8000/mcp')
+AUTH_ISSUER_URL = os.getenv('MCP_AUTH_ISSUER_URL', 'http://localhost:8000')
+
+if not BEARER_TOKEN:
+    raise RuntimeError(
+        'MCP_BEARER_TOKEN is required. Set it before starting the server.')
+
+
+class StaticBearerTokenVerifier:
+    """Validate the pre-shared bearer token configured for the AI agent."""
+
+    async def verify_token(self, token: str) -> AccessToken | None:
+        if not secrets.compare_digest(token, BEARER_TOKEN):
+            return None
+
+        return AccessToken(
+            token=token,
+            client_id='inventory-ai-agent',
+            scopes=['inventory:access'],
+            resource=SERVER_URL,
+        )
+
+
+mcp = FastMCP(
+    'Inventory Service',
+    host='0.0.0.0',
+    port=8000,
+    token_verifier=StaticBearerTokenVerifier(),
+    auth=AuthSettings(
+        issuer_url=AnyHttpUrl(AUTH_ISSUER_URL),
+        resource_server_url=AnyHttpUrl(SERVER_URL),
+        required_scopes=['inventory:access'],
+    ),
+)
 FILE = Path(__file__).with_name('homeware_shop_inventory_dataset.csv')
 FIELDNAMES = ['id', 'category', 'product_name',
               'price_lkr', 'quantity_available']

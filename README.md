@@ -22,24 +22,43 @@ python -m venv .venv
 
 ## Run the Server
 
-The server is configured to listen on all network interfaces on port `8000`:
+Generate a strong bearer token:
 
-```python
-mcp = FastMCP('Inventory Service', host='0.0.0.0', port=8000)
+```powershell
+python -c "import secrets; print(secrets.token_urlsafe(32))"
 ```
 
-Start it from Git Bash:
+Set the token before starting the server.
+
+From PowerShell:
+
+```powershell
+$env:MCP_BEARER_TOKEN="replace-with-generated-token"
+.\.venv\Scripts\python.exe mcp-inventory-service.py
+```
+
+From Git Bash:
 
 ```bash
-cd /your-path/sample-mcp-server
+export MCP_BEARER_TOKEN="replace-with-generated-token"
 ./.venv/Scripts/python.exe mcp-inventory-service.py
 ```
+
+The server listens on all network interfaces on port `8000`.
 
 The MCP endpoint is:
 
 ```text
 http://localhost:8000/mcp
 ```
+
+Configure the connected AI agent to send the token on every MCP request:
+
+```http
+Authorization: Bearer replace-with-generated-token
+```
+
+Requests with a missing or invalid token receive `401 Unauthorized`. Do not commit the token or place it directly in the Python source.
 
 For an AI agent on another machine, use this machine's IPv4 address instead of `localhost`:
 
@@ -68,3 +87,4 @@ Product lookup tolerates shortened names, simple plurals, and omitted parentheti
 
 - Make sure both machines are on the same network.
 - Allow inbound traffic to port `8000` in Windows Firewall.
+- Use HTTPS through a reverse proxy when the MCP connection leaves a trusted local network. Bearer tokens sent over plain HTTP can be intercepted.
